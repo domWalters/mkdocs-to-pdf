@@ -193,7 +193,9 @@ class Generator:
         site_dir = pathlib.Path(config["site_dir"])
 
         html_string = (
-            str(soup) if self._options.relaxed_js else self._render_js(soup, site_dir)
+            str(soup)
+            if self._options.pdf_engine == "relaxedjs"
+            else self._render_js(soup, site_dir)
         )
 
         html_string = self._options.hook.pre_pdf_render(html_string)
