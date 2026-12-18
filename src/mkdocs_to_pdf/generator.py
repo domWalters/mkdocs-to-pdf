@@ -230,12 +230,13 @@ class Generator:
         elif self._options.pdf_engine == "prince":
             prince_pdf.html_to_pdf(html_string, abs_pdf_path)
         elif self._options.pdf_engine == "relaxedjs":
-            assert (
-                self._options.relaxed_js is not None
-            ), "self.pdf_engine=relaxedjs requires self.relaxed_js"
+            if self._options.relaxed_js is None:
+                msg = "`pdf_engine: relaxedjs` requires `relaxed_js`"
+                raise RuntimeError(msg)
             self._options.relaxed_js.write_pdf(html_string, str(abs_pdf_path))
         else:
-            assert False, "unhandled pdf_engine variant"
+            msg = f"unhandled pdf_engine variant: {engine}"
+            raise ValueError(msg)
 
     @staticmethod
     def _remove_empty_tags(soup: BeautifulSoup) -> None:
