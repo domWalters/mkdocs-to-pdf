@@ -52,6 +52,7 @@ class Options:
         ("exclude_elements", config_options.Type(list, default=[])),
         ("convert_iframe", config_options.Type(list, default=[])),
         ("two_columns_level", config_options.Type(int, default=0)),
+        ("pdf_engine", config_options.Choice(["weasyprint", "prince"], default="weasyprint")),
         ("render_js", config_options.Type(bool, default=False)),
         ("headless_chrome_path", config_options.Type(str, default="chromium-browser")),
         ("relaxedjs_path", config_options.Type(str, default=None)),
@@ -131,6 +132,9 @@ class Options:
         self.convert_iframe = local_config["convert_iframe"]
 
         self.two_columns_level = local_config["two_columns_level"]
+
+        # PDF backend
+        self.pdf_engine = local_config["pdf_engine"]
 
         # ...etc.
         self.js_renderer = None
