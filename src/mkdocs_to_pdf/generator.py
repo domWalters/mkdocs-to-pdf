@@ -15,7 +15,6 @@ from bs4.element import AttributeValueList
 from mkdocs.config.base import Config
 from mkdocs.structure.nav import Navigation, Section
 from mkdocs.structure.pages import Page
-from weasyprint import urls
 import weasyprint
 import prince_pdf
 
@@ -269,7 +268,7 @@ class Generator:
         dest = pathlib.Path(page.file.abs_dest_path)
         dest.parent.mkdir(parents=True, exist_ok=True)
         filename = pathlib.Path(page.file.src_path).stem
-        base_url = urls.path2url(str(dest.parent / filename))
+        base_url = pathlib.Path(dest.parent / filename).as_uri()
 
         return prep_combined(soup, base_url, page.file.url)
 
