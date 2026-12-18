@@ -54,9 +54,11 @@ class Options:
         ("two_columns_level", config_options.Type(int, default=0)),
         (
             "pdf_engine",
-            config_options.Choice(
-                ["weasyprint", "prince", "relaxedjs"],
-                default="weasyprint",
+            config_options.Optional(
+                config_options.Choice(
+                    ["weasyprint", "prince", "relaxedjs"],
+                    default=None,
+                ),
             ),
         ),
         ("render_js", config_options.Type(bool, default=False)),
@@ -145,6 +147,13 @@ class Options:
 
         # PDF backend
         self.pdf_engine = local_config["pdf_engine"]
+        if self.pdf_engine is None:
+            # Infer default PDF engine
+            self.pdf_engine = (
+                "relaxedjs"
+                if local_config["render_js"] and local_config["relaxedjs_path"]
+                else "weasyprint"
+            )
 
         # ...etc.
         self.js_renderer = None
@@ -161,11 +170,6 @@ class Options:
             if local_config["headless_chrome_path"]:
                 self.js_renderer = HeadlessChromeDriver.setup(
                     local_config["headless_chrome_path"],
-                    logger,
-                )
-            if local_config["relaxedjs_path"]:
-                self.relaxed_js = RelaxedJSRenderer.setup(
-                    local_config["relaxedjs_path"],
                     logger,
                 )
 
