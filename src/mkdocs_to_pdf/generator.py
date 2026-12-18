@@ -223,16 +223,26 @@ class Generator:
 
         self.logger.info('Output a PDF to "%s".', abs_pdf_path)
 
-        self._write_pdf(html_string, abs_pdf_path)
+        self._write_pdf(html_string, abs_pdf_path, site_dir)
 
-    def _write_pdf(self, html_string: str, abs_pdf_path: pathlib.Path) -> None:
+    def _write_pdf(
+        self,
+        html_string: str,
+        abs_pdf_path: pathlib.Path,
+        site_dir: pathlib.Path,
+    ) -> None:
         engine = self._options.pdf_engine
         if engine == "weasyprint":
             html = weasyprint.HTML(string=html_string)
             render = html.render()
             render.write_pdf(str(abs_pdf_path), finisher=prepend_producer)
         elif engine == "prince":
-            prince_pdf.html_to_pdf(html_string, abs_pdf_path)
+            base_url = (site_dir / "index.html").resolve().as_uri()
+            prince_pdf.html_to_pdf(
+                html_string,
+                abs_pdf_path,
+                args=(f"--baseurl={base_url}",),
+            )
         elif engine == "relaxedjs":
             if self._options.relaxed_js is None:
                 msg = "`pdf_engine: relaxedjs` requires `relaxed_js`"
