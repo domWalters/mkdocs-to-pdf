@@ -15,7 +15,9 @@ from bs4.element import AttributeValueList
 from mkdocs.config.base import Config
 from mkdocs.structure.nav import Navigation, Section
 from mkdocs.structure.pages import Page
-from weasyprint import HTML, urls
+from weasyprint import urls
+import weasyprint
+import prince_pdf
 
 from .cover import make_cover
 from .options import Options
@@ -224,10 +226,14 @@ class Generator:
 
         if self._options.relaxed_js:
             self._options.relaxed_js.write_pdf(html_string, str(abs_pdf_path))
-        else:
-            html = HTML(string=html_string)
+        elif self._options.pdf_engine == "weasyprint":
+            html = weasyprint.HTML(string=html_string)
             render = html.render()
             render.write_pdf(str(abs_pdf_path), finisher=prepend_producer)
+        elif self._options.pdf_engine == "prince":
+            prince_pdf.html_to_pdf(html_string, abs_pdf_path)
+        else:
+            assert False, "unhandled pdf_engine variant"
 
     @staticmethod
     def _remove_empty_tags(soup: BeautifulSoup) -> None:
