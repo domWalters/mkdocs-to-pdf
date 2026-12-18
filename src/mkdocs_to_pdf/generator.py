@@ -223,14 +223,17 @@ class Generator:
 
         self.logger.info('Output a PDF to "%s".', abs_pdf_path)
 
-        if self._options.relaxed_js:
-            self._options.relaxed_js.write_pdf(html_string, str(abs_pdf_path))
-        elif self._options.pdf_engine == "weasyprint":
+        if self._options.pdf_engine == "weasyprint":
             html = weasyprint.HTML(string=html_string)
             render = html.render()
             render.write_pdf(str(abs_pdf_path), finisher=prepend_producer)
         elif self._options.pdf_engine == "prince":
             prince_pdf.html_to_pdf(html_string, abs_pdf_path)
+        elif self._options.pdf_engine == "relaxedjs":
+            assert (
+                self._options.relaxed_js is not None
+            ), "self.pdf_engine=relaxedjs requires self.relaxed_js"
+            self._options.relaxed_js.write_pdf(html_string, str(abs_pdf_path))
         else:
             assert False, "unhandled pdf_engine variant"
 

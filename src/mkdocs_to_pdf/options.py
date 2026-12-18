@@ -52,7 +52,13 @@ class Options:
         ("exclude_elements", config_options.Type(list, default=[])),
         ("convert_iframe", config_options.Type(list, default=[])),
         ("two_columns_level", config_options.Type(int, default=0)),
-        ("pdf_engine", config_options.Choice(["weasyprint", "prince"], default="weasyprint")),
+        (
+            "pdf_engine",
+            config_options.Choice(
+                ["weasyprint", "prince", "relaxedjs"],
+                default="weasyprint",
+            ),
+        ),
         ("render_js", config_options.Type(bool, default=False)),
         ("headless_chrome_path", config_options.Type(str, default="chromium-browser")),
         ("relaxedjs_path", config_options.Type(str, default=None)),
@@ -139,7 +145,14 @@ class Options:
         # ...etc.
         self.js_renderer = None
         self.relaxed_js = None
-        if local_config["render_js"]:
+        if self.pdf_engine == "relaxedjs":
+            if not local_config["relaxedjs_path"]:
+                msg = "`pdf_engine: relaxedjs` requires `relaxedjs_path` to be set"
+                raise RuntimeError(msg)
+            self.relaxed_js = RelaxedJSRenderer.setup(
+                local_config["relaxedjs_path"], logger
+            )
+        elif local_config["render_js"]:
             if local_config["headless_chrome_path"]:
                 self.js_renderer = HeadlessChromeDriver.setup(
                     local_config["headless_chrome_path"],
