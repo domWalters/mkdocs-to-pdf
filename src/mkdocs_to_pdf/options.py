@@ -64,7 +64,7 @@ class Options:
         ("relaxedjs_path", config_options.Type(str, default=None)),
     )
 
-    def __init__(
+    def __init__(  # ruff: ignore[too-many-statements]
         self,
         local_config: Config,
         config: Config,
@@ -77,6 +77,10 @@ class Options:
             local_config: The plugin configuration.
             config: The MkDocs configuration.
             logger: The logger.
+
+        Raises:
+            RuntimeError: If the configured PDF engine is missing a required
+                executable path.
 
         """
         self.strict = bool(config["strict"])
@@ -150,7 +154,8 @@ class Options:
                 msg = "`pdf_engine: relaxedjs` requires `relaxedjs_path` to be set"
                 raise RuntimeError(msg)
             self.relaxed_js = RelaxedJSRenderer.setup(
-                local_config["relaxedjs_path"], logger
+                local_config["relaxedjs_path"],
+                logger,
             )
         elif local_config["render_js"]:
             if local_config["headless_chrome_path"]:

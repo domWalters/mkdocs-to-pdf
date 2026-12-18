@@ -10,13 +10,13 @@ from types import ModuleType
 from typing import cast
 from urllib.parse import urlparse
 
+import prince_pdf
+import weasyprint
 from bs4 import BeautifulSoup, PageElement, Tag
 from bs4.element import AttributeValueList
 from mkdocs.config.base import Config
 from mkdocs.structure.nav import Navigation, Section
 from mkdocs.structure.pages import Page
-import weasyprint
-import prince_pdf
 
 from .cover import make_cover
 from .options import Options
@@ -223,13 +223,17 @@ class Generator:
 
         self.logger.info('Output a PDF to "%s".', abs_pdf_path)
 
-        if self._options.pdf_engine == "weasyprint":
+        self._write_pdf(html_string, abs_pdf_path)
+
+    def _write_pdf(self, html_string: str, abs_pdf_path: pathlib.Path) -> None:
+        engine = self._options.pdf_engine
+        if engine == "weasyprint":
             html = weasyprint.HTML(string=html_string)
             render = html.render()
             render.write_pdf(str(abs_pdf_path), finisher=prepend_producer)
-        elif self._options.pdf_engine == "prince":
+        elif engine == "prince":
             prince_pdf.html_to_pdf(html_string, abs_pdf_path)
-        elif self._options.pdf_engine == "relaxedjs":
+        elif engine == "relaxedjs":
             if self._options.relaxed_js is None:
                 msg = "`pdf_engine: relaxedjs` requires `relaxed_js`"
                 raise RuntimeError(msg)
