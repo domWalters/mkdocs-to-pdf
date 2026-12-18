@@ -13,6 +13,7 @@ dependencies = [
     "beautifulsoup4 >= 4.9.3",
     "libsass >= 0.23.0",
     "mkdocs <= 1.6.1",
+    "prince-pdf >= 17.0.0",
     "properdocs >= 1.6.5",
     "pydyf >= 0.12.1",
     "python-barcode >= 0.16.1",
