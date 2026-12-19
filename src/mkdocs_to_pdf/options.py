@@ -1,5 +1,6 @@
 """Resolve the plugin configuration into runtime options."""
 
+from importlib.util import find_spec
 from logging import Logger
 from typing import Literal, cast
 
@@ -150,6 +151,12 @@ class Options:
             render_js=local_config["render_js"],
             relaxedjs_path=local_config["relaxedjs_path"],
         )
+        if self.pdf_engine == "prince" and find_spec("prince_pdf") is None:
+            msg = (
+                "`pdf_engine: prince` requires the optional `prince-pdf` package "
+                "(available through the `prince` extra)"
+            )
+            raise RuntimeError(msg)
 
         self.js_renderer: HeadlessChromeDriver | None = None
         self.relaxed_js: RelaxedJSRenderer | None = None

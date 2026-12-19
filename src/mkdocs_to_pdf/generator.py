@@ -38,6 +38,8 @@ from .utils.tabbed_set_util import wrap_tabbed_set_content
 if TYPE_CHECKING:
     import prince_pdf
 
+    from .drivers.relaxedjs import RelaxedJSRenderer
+
 
 class Generator:
     """Collect pages and render them into a single PDF."""
@@ -241,16 +243,8 @@ class Generator:
             render = html.render()
             render.write_pdf(str(abs_pdf_path), finisher=prepend_producer)
         elif engine == "prince":
-            try:
-                import prince_pdf  # ruff: ignore[import-outside-top-level]
-            except ModuleNotFoundError as exc:
-                if exc.name != "prince_pdf":
-                    raise
-                msg = (
-                    "`pdf_engine: prince` requires the optional `prince-pdf` package "
-                    "(available through the `prince` extra)"
-                )
-                raise RuntimeError(msg) from exc
+            import prince_pdf  # ruff: ignore[import-outside-top-level]
+
             base_url = site_dir.resolve().as_uri()
             if not base_url.endswith("/"):
                 base_url += "/"
@@ -261,10 +255,8 @@ class Generator:
                 on_message=self._log_prince_message,
             )
         elif engine == "relaxedjs":
-            if self._options.relaxed_js is None:
-                msg = "`pdf_engine: relaxedjs` requires `relaxedjs_path`"
-                raise RuntimeError(msg)
-            self._options.relaxed_js.write_pdf(html_string, str(abs_pdf_path))
+            relaxed_js = cast("RelaxedJSRenderer", self._options.relaxed_js)
+            relaxed_js.write_pdf(html_string, str(abs_pdf_path))
         else:
             assert_never(engine)
 
