@@ -244,6 +244,7 @@ class Generator:
                 html_string,
                 abs_pdf_path,
                 args=(f"--baseurl={base_url}",),
+                on_message=self._log_prince_message,
             )
         elif engine == "relaxedjs":
             if self._options.relaxed_js is None:
@@ -533,3 +534,15 @@ class Generator:
 
         if inline:
             self._mixed_script += ";" + inline
+
+    def _log_prince_message(self, message: prince_pdf.Message) -> None:
+        level = {
+            "err": logging.ERROR,
+            "wrn": logging.WARNING,
+            "inf": logging.INFO,
+            "dbg": logging.DEBUG,
+        }.get(message.severity, logging.INFO)
+        text = message.text
+        if message.location:
+            text = f"{message.location}: {text}"
+        self.logger.log(level, "%s", text)
