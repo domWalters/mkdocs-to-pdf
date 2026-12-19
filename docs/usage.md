@@ -248,6 +248,9 @@ template, a literal `{{` must be escaped (for example `{{ '{{' }}`).
 
 [sass]: https://sass-lang.com/
 [jinja]: https://jinja.palletsprojects.com/
+[weasyprint]: https://weasyprint.org/
+[prince]: https://www.princexml.com/
+[relaxedjs]: https://github.com/RelaxedJS/ReLaXed
 
 #### `custom_template_path`
 
@@ -500,6 +503,30 @@ plugins:
   - to-pdf:
       html_path: single.html
 ```
+
+#### `pdf_engine`
+
+The backend used to turn the combined HTML into a PDF. Supported values:
+
+| Value        | Engine                   | Requirements                                                                  |
+| ------------ | ------------------------ | ----------------------------------------------------------------------------- |
+| `weasyprint` | [WeasyPrint][weasyprint] | Default                                                                       |
+| `prince`     | [Prince][prince]         | Requires optional `prince` extra (see [Installation](installation.md#prince)) |
+| `relaxedjs`  | [ReLaXed][relaxedjs]     | Requires `relaxedjs_path` to be set                                           |
+
+If no engine is specified:
+
+- If `render_js` and `relaxedjs_path` are both set, `relaxedjs` will be used.
+- Otherwise, `weasyprint` will be used.
+
+``` yaml
+plugins:
+  - to-pdf:
+      pdf_engine: prince
+```
+
+With `pdf_engine: relaxedjs`, no headless Chrome pre-render is performed,
+since ReLaXed handles JavaScript itself.
 
 #### `enabled_if_env`
 
