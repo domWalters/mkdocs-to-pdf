@@ -243,6 +243,7 @@ class Generator:
             render = html.render()
             render.write_pdf(str(abs_pdf_path), finisher=prepend_producer)
         elif engine == "prince":
+            # Checked by Options
             import prince_pdf  # ruff: ignore[import-outside-top-level]
 
             base_url = site_dir.resolve().as_uri()
@@ -258,6 +259,7 @@ class Generator:
                 on_message=self._log_prince_message,
             )
         elif engine == "relaxedjs":
+            # Checked by Options
             relaxed_js = cast("RelaxedJSRenderer", self._options.relaxed_js)
             relaxed_js.write_pdf(html_string, str(abs_pdf_path))
         else:
