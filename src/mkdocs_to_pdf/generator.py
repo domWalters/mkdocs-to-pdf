@@ -248,10 +248,13 @@ class Generator:
             base_url = site_dir.resolve().as_uri()
             if not base_url.endswith("/"):
                 base_url += "/"
+            args = [f"--baseurl={base_url}"]
+            if self._options.description:
+                args.append(f"--pdf-subject={self._options.description}")
             prince_pdf.html_to_pdf(
                 html_string,
                 str(abs_pdf_path),
-                args=(f"--baseurl={base_url}",),
+                args=args,
                 on_message=self._log_prince_message,
             )
         elif engine == "relaxedjs":
