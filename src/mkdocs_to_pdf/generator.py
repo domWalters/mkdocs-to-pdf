@@ -239,10 +239,10 @@ class Generator:
             render = html.render()
             render.write_pdf(str(abs_pdf_path), finisher=prepend_producer)
         elif engine == "prince":
-            base_url = (site_dir / "index.html").resolve().as_uri()
+            base_url = site_dir.resolve().as_uri()
             prince_pdf.html_to_pdf(
                 html_string,
-                abs_pdf_path,
+                str(abs_pdf_path),
                 args=(f"--baseurl={base_url}",),
                 on_message=self._log_prince_message,
             )
