@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from importlib import import_module
 from importlib.util import module_from_spec, spec_from_file_location
 from types import ModuleType
-from typing import cast
+from typing import assert_never, cast
 from urllib.parse import urlparse
 
 import prince_pdf
@@ -252,8 +252,7 @@ class Generator:
                 raise RuntimeError(msg)
             self._options.relaxed_js.write_pdf(html_string, str(abs_pdf_path))
         else:
-            msg = f"unhandled pdf_engine variant: {engine}"
-            raise ValueError(msg)
+            assert_never(engine)
 
     @staticmethod
     def _remove_empty_tags(soup: BeautifulSoup) -> None:

@@ -1,6 +1,7 @@
 """Resolve the plugin configuration into runtime options."""
 
 from logging import Logger
+from typing import Literal, cast
 
 from mkdocs.config import config_options
 from mkdocs.config.base import Config
@@ -9,6 +10,9 @@ from .drivers.event_hook import EventHookHandler
 from .drivers.headless_chrome import HeadlessChromeDriver
 from .drivers.relaxedjs import RelaxedJSRenderer
 from .templates.template import Template
+
+PdfEngine = Literal["weasyprint", "prince", "relaxedjs"]
+_PDF_ENGINES: tuple[PdfEngine, ...] = ("weasyprint", "prince", "relaxedjs")
 
 
 class MetadataConfig(Config):  # type: ignore[no-untyped-call]
@@ -54,12 +58,7 @@ class Options:
         ("two_columns_level", config_options.Type(int, default=0)),
         (
             "pdf_engine",
-            config_options.Optional(
-                config_options.Choice(
-                    ["weasyprint", "prince", "relaxedjs"],
-                    default=None,
-                ),
-            ),
+            config_options.Optional(config_options.Choice(_PDF_ENGINES)),
         ),
         ("render_js", config_options.Type(bool, default=False)),
         ("headless_chrome_path", config_options.Type(str, default="chromium-browser")),
@@ -146,14 +145,14 @@ class Options:
         self.two_columns_level = local_config["two_columns_level"]
 
         # PDF backend
-        self.pdf_engine = local_config["pdf_engine"]
-        if self.pdf_engine is None:
+        pdf_engine = cast("PdfEngine | None", local_config["pdf_engine"])
+        if pdf_engine is None:
             # Infer default PDF engine
-            self.pdf_engine = (
-                "relaxedjs"
-                if local_config["render_js"] and local_config["relaxedjs_path"]
-                else "weasyprint"
-            )
+            if local_config["render_js"] and local_config["relaxedjs_path"]:
+                pdf_engine = "relaxedjs"
+            else:
+                pdf_engine = "weasyprint"
+        self.pdf_engine: PdfEngine = pdf_engine
 
         # ...etc.
         self.js_renderer = None
