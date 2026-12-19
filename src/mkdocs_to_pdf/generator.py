@@ -542,6 +542,8 @@ class Generator:
             "inf": logging.INFO,
             "dbg": logging.DEBUG,
         }.get(message.severity, logging.INFO)
+        if level < logging.ERROR and not self._options.verbose:
+            return
         text = message.text
         if message.location:
             text = f"{message.location}: {text}"
