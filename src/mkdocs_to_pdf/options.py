@@ -65,7 +65,7 @@ class Options:
         ("relaxedjs_path", config_options.Type(str, default=None)),
     )
 
-    def __init__(  # ruff: ignore[too-many-statements]
+    def __init__(
         self,
         local_config: Config,
         config: Config,
@@ -151,23 +151,9 @@ class Options:
             relaxedjs_path=local_config["relaxedjs_path"],
         )
 
-        # ...etc.
-        self.js_renderer = None
-        self.relaxed_js = None
-        if self.pdf_engine == "relaxedjs":
-            if not local_config["relaxedjs_path"]:
-                msg = "`pdf_engine: relaxedjs` requires `relaxedjs_path` to be set"
-                raise RuntimeError(msg)
-            self.relaxed_js = RelaxedJSRenderer.setup(
-                local_config["relaxedjs_path"],
-                logger,
-            )
-        elif local_config["render_js"]:
-            if local_config["headless_chrome_path"]:
-                self.js_renderer = HeadlessChromeDriver.setup(
-                    local_config["headless_chrome_path"],
-                    logger,
-                )
+        self.js_renderer: HeadlessChromeDriver | None = None
+        self.relaxed_js: RelaxedJSRenderer | None = None
+        self._setup_js_renderer(local_config, logger)
 
         # Theming
         self.theme_name = config["theme"].name
@@ -196,6 +182,21 @@ class Options:
         if render_js and relaxedjs_path:
             return "relaxedjs"
         return "weasyprint"
+
+    def _setup_js_renderer(self, local_config: Config, logger: Logger) -> None:
+        if self.pdf_engine == "relaxedjs":
+            relaxedjs_path = local_config["relaxedjs_path"]
+            if not relaxedjs_path:
+                msg = "`pdf_engine: relaxedjs` requires `relaxedjs_path` to be set"
+                raise RuntimeError(msg)
+            self.relaxed_js = RelaxedJSRenderer.setup(relaxedjs_path, logger)
+        elif local_config["render_js"]:
+            headless_chrome_path = local_config["headless_chrome_path"]
+            if headless_chrome_path:
+                self.js_renderer = HeadlessChromeDriver.setup(
+                    headless_chrome_path,
+                    logger,
+                )
 
     @property
     def author(self) -> str:
