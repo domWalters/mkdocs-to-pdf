@@ -145,14 +145,11 @@ class Options:
         self.two_columns_level = local_config["two_columns_level"]
 
         # PDF backend
-        pdf_engine = cast("PdfEngine | None", local_config["pdf_engine"])
-        if pdf_engine is None:
-            # Infer default PDF engine
-            if local_config["render_js"] and local_config["relaxedjs_path"]:
-                pdf_engine = "relaxedjs"
-            else:
-                pdf_engine = "weasyprint"
-        self.pdf_engine: PdfEngine = pdf_engine
+        self.pdf_engine: PdfEngine = self._resolve_pdf_engine(
+            cast("PdfEngine | None", local_config["pdf_engine"]),
+            render_js=local_config["render_js"],
+            relaxedjs_path=local_config["relaxedjs_path"],
+        )
 
         # ...etc.
         self.js_renderer = None
@@ -186,6 +183,19 @@ class Options:
 
         # for system
         self._logger = logger
+
+    @staticmethod
+    def _resolve_pdf_engine(
+        provided: PdfEngine | None,
+        *,
+        render_js: bool,
+        relaxedjs_path: str | None,
+    ) -> PdfEngine:
+        if provided is not None:
+            return provided
+        if render_js and relaxedjs_path:
+            return "relaxedjs"
+        return "weasyprint"
 
     @property
     def author(self) -> str:
