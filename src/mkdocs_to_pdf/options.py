@@ -82,7 +82,7 @@ class Options:
 
         Raises:
             RuntimeError: If the configured PDF engine is missing a required
-                executable path.
+                executable path or optional package.
 
         """
         self.strict = bool(config["strict"])
@@ -184,6 +184,18 @@ class Options:
         render_js: bool,
         relaxedjs_path: str | None,
     ) -> PdfEngine:
+        """
+        Select the PDF engine based on the provided options.
+
+        Args:
+            provided: The provided PDF engine, if any.
+            render_js: Whether JavaScript pre-rendering is enabled.
+            relaxedjs_path: Path to the ReLaXed executable, if set.
+
+        Returns:
+            The selected PDF engine.
+
+        """
         if provided is not None:
             return provided
         if render_js and relaxedjs_path:
@@ -191,6 +203,18 @@ class Options:
         return "weasyprint"
 
     def _setup_js_renderer(self, local_config: Config, logger: Logger) -> None:
+        """
+        Set up the JavaScript renderer based on the selected PDF engine.
+
+        Args:
+            local_config: The plugin configuration.
+            logger: The logger.
+
+        Raises:
+            RuntimeError: If `pdf_engine=relaxedjs` with no `relaxedjs_path`,
+                or if a configured executable cannot be found.
+
+        """
         if self.pdf_engine == "relaxedjs":
             relaxedjs_path = local_config["relaxedjs_path"]
             if not relaxedjs_path:
