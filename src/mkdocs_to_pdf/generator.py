@@ -10,7 +10,6 @@ from types import ModuleType
 from typing import assert_never, cast
 from urllib.parse import urlparse
 
-import prince_pdf
 import weasyprint
 from bs4 import BeautifulSoup, PageElement, Tag
 from bs4.element import AttributeValueList
@@ -239,6 +238,16 @@ class Generator:
             render = html.render()
             render.write_pdf(str(abs_pdf_path), finisher=prepend_producer)
         elif engine == "prince":
+            try:
+                import prince_pdf  # ruff: ignore[import-outside-top-level]
+            except ModuleNotFoundError as exc:
+                if exc.name != "prince_pdf":
+                    raise
+                msg = (
+                    "`pdf_engine: prince` requires the optional `prince-pdf` package "
+                    "(available through the `prince` extra)"
+                )
+                raise RuntimeError(msg) from exc
             base_url = site_dir.resolve().as_uri()
             if not base_url.endswith("/"):
                 base_url += "/"
@@ -536,7 +545,7 @@ class Generator:
         if inline:
             self._mixed_script += ";" + inline
 
-    def _log_prince_message(self, message: prince_pdf.Message) -> None:
+    def _log_prince_message(self, message: "prince_pdf.Message") -> None:
         level = {
             "err": logging.ERROR,
             "wrn": logging.WARNING,

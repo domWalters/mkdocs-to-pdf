@@ -1548,7 +1548,6 @@ dependencies = [
     { name = "beautifulsoup4" },
     { name = "libsass" },
     { name = "mkdocs" },
-    { name = "prince-pdf" },
     { name = "properdocs" },
     { name = "pydyf" },
     { name = "python-barcode" },
@@ -1576,6 +1575,7 @@ all = [
     { name = "mkdocstrings-python" },
     { name = "mypy" },
     { name = "pre-commit" },
+    { name = "prince-pdf" },
     { name = "properdocs-theme-mkdocs" },
     { name = "pymdown-extensions" },
     { name = "pypdf" },
@@ -1611,6 +1611,9 @@ docs = [
     { name = "mkdocs-material" },
     { name = "mkdocs-minify-plugin" },
     { name = "pymdown-extensions" },
+]
+prince = [
+    { name = "prince-pdf" },
 ]
 samples = [
     { name = "markdown-callouts" },
