@@ -240,6 +240,8 @@ class Generator:
             render.write_pdf(str(abs_pdf_path), finisher=prepend_producer)
         elif engine == "prince":
             base_url = site_dir.resolve().as_uri()
+            if not base_url.endswith("/"):
+                base_url += "/"
             prince_pdf.html_to_pdf(
                 html_string,
                 str(abs_pdf_path),
