@@ -248,7 +248,7 @@ class Generator:
             )
         elif engine == "relaxedjs":
             if self._options.relaxed_js is None:
-                msg = "`pdf_engine: relaxedjs` requires `relaxed_js`"
+                msg = "`pdf_engine: relaxedjs` requires `relaxedjs_path`"
                 raise RuntimeError(msg)
             self._options.relaxed_js.write_pdf(html_string, str(abs_pdf_path))
         else:
