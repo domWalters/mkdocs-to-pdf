@@ -564,10 +564,12 @@ INFO    -  Documentation built in 8.29 seconds
 
 #### `verbose`
 
-Set to true to see all WeasyPrint debug messages during build.
+Set to true to see all warnings and debug messages from the PDF engine during
+build.
 
-WeasyPrint errors, such as an image that fails to load, are reported regardless
-of this setting.
+Errors are reported regardless of this setting. Warnings and lower-severity
+messages depend on the engine: WeasyPrint treats failed resource loads as
+errors, while Prince reports them as warnings. See [`pdf_engine`](#pdf_engine).
 
 ``` yaml
 plugins:
