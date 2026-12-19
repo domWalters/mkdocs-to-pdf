@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from importlib import import_module
 from importlib.util import module_from_spec, spec_from_file_location
 from types import ModuleType
-from typing import assert_never, cast
+from typing import TYPE_CHECKING, assert_never, cast
 from urllib.parse import urlparse
 
 import weasyprint
@@ -34,6 +34,9 @@ from .utils.script_util import collect_page_scripts
 from .utils.section import get_section_path
 from .utils.soup_util import clone_element, get_attribute
 from .utils.tabbed_set_util import wrap_tabbed_set_content
+
+if TYPE_CHECKING:
+    import prince_pdf
 
 
 class Generator:
