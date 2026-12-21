@@ -29,7 +29,11 @@ from .utils.iframe_util import convert_iframe
 from .utils.image_util import fix_image_alignment, unwrap_image_links
 from .utils.layout_util import convert_for_two_columns
 from .utils.linenums_util import convert_linenums_tables
-from .utils.metadata_util import prepend_producer, set_pdf_metadata
+from .utils.metadata_util import (
+    prepend_producer,
+    prince_xmp_data_url,
+    set_pdf_metadata,
+)
 from .utils.script_util import collect_page_scripts
 from .utils.section import get_section_path
 from .utils.soup_util import clone_element, get_attribute
@@ -229,13 +233,15 @@ class Generator:
 
         self.logger.info('Output a PDF to "%s".', abs_pdf_path)
 
-        self._write_pdf(html_string, abs_pdf_path, site_dir)
+        self._write_pdf(html_string, abs_pdf_path, site_dir, created=now)
 
     def _write_pdf(
         self,
         html_string: str,
         abs_pdf_path: pathlib.Path,
         site_dir: pathlib.Path,
+        *,
+        created: datetime,
     ) -> None:
         engine = self._options.pdf_engine
         if engine == "weasyprint":
@@ -249,7 +255,10 @@ class Generator:
             base_url = site_dir.resolve().as_uri()
             if not base_url.endswith("/"):
                 base_url += "/"
-            args = [f"--baseurl={base_url}"]
+            args = [
+                f"--baseurl={base_url}",
+                f"--pdf-xmp={prince_xmp_data_url(created)}",
+            ]
             if self._options.description:
                 args.append(f"--pdf-subject={self._options.description}")
             prince_pdf.html_to_pdf(
