@@ -62,8 +62,9 @@ plugins:
 
 The plugin writes the `Author`, `Subject`, `Keywords`, `Creator`,
 `CreationDate` and `ModDate` fields of the PDF metadata. `Author` comes from
-[`author`](#author); the rest are configured under `metadata`. The `Producer`
-is prefixed with `mkdocs-to-pdf <version>, `.
+[`author`](#author); the rest are configured under `metadata`. With WeasyPrint,
+the `Producer` is prefixed with `mkdocs-to-pdf <version>, `, with Prince
+(`pdf_engine: prince`), Prince writes its own `Producer`.
 
 #### `metadata.description`
 
