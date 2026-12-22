@@ -249,9 +249,6 @@ template, a literal `{{` must be escaped (for example `{{ '{{' }}`).
 
 [sass]: https://sass-lang.com/
 [jinja]: https://jinja.palletsprojects.com/
-[weasyprint]: https://weasyprint.org/
-[prince]: https://www.princexml.com/
-[relaxedjs]: https://github.com/RelaxedJS/ReLaXed
 
 #### `custom_template_path`
 
@@ -531,6 +528,10 @@ plugins:
 
 With `pdf_engine: relaxedjs`, no headless Chrome pre-render is performed,
 since ReLaXed handles JavaScript itself.
+
+[weasyprint]: https://weasyprint.org/
+[prince]: https://www.princexml.com/
+[relaxedjs]: https://github.com/RelaxedJS/ReLaXed
 
 #### `enabled_if_env`
 
