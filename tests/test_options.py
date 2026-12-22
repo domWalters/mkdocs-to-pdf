@@ -25,13 +25,13 @@ from mkdocs_to_pdf.options import Options, PdfEngine
 )
 def test_resolve_pdf_engine(
     provided: PdfEngine | None,
-    render_js: bool,
+    render_js: bool,  # ruff: ignore[boolean-type-hint-positional-argument]
     relaxedjs_path: str | None,
     expected: PdfEngine,
 ) -> None:
     """An explicit engine wins; otherwise relaxedjs requires both JS options."""
     assert (
-        Options._resolve_pdf_engine(
+        Options._resolve_pdf_engine(  # ruff: ignore[private-member-access]
             provided,
             render_js=render_js,
             relaxedjs_path=relaxedjs_path,

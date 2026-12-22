@@ -171,7 +171,9 @@ def test_prince_error_logged_without_verbose(
     renderer = _renderer(verbose=False)
 
     with caplog.at_level(logging.DEBUG, logger=_LOGGER):
-        renderer._log_message(_message("err", "boom", location="doc.html"))
+        renderer._log_message(  # ruff: ignore[private-member-access]
+            _message("err", "boom", location="doc.html"),
+        )
 
     records = [(record.levelno, record.getMessage()) for record in caplog.records]
     assert records == [(logging.ERROR, "doc.html: boom")]
@@ -184,7 +186,9 @@ def test_prince_warning_suppressed_without_verbose(
     renderer = _renderer(verbose=False)
 
     with caplog.at_level(logging.DEBUG, logger=_LOGGER):
-        renderer._log_message(_message("wrn", "missing image"))
+        renderer._log_message(  # ruff: ignore[private-member-access]
+            _message("wrn", "missing image"),
+        )
 
     assert caplog.records == []
 
@@ -207,7 +211,9 @@ def test_prince_messages_logged_when_verbose(
     renderer = _renderer(verbose=True)
 
     with caplog.at_level(logging.DEBUG, logger=_LOGGER):
-        renderer._log_message(_message(severity, "message"))
+        renderer._log_message(  # ruff: ignore[private-member-access]
+            _message(severity, "message"),
+        )
 
     records = [(record.levelno, record.getMessage()) for record in caplog.records]
     assert records == [(level, "message")]

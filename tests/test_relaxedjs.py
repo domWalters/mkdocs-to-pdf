@@ -9,9 +9,7 @@ from mkdocs.commands.build import build
 from mkdocs.config import load_config
 
 _FAKE_RELAXEDJS = (
-    "#!/bin/sh\n"
-    'cp "$1" "$(dirname "$0")/rendered.html"\n'
-    'echo \'%PDF-1.4\' > "$2"\n'
+    '#!/bin/sh\ncp "$1" "$(dirname "$0")/rendered.html"\necho \'%PDF-1.4\' > "$2"\n'
 )
 
 
