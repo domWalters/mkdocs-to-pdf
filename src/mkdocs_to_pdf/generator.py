@@ -7,15 +7,15 @@ from datetime import UTC, datetime
 from importlib import import_module
 from importlib.util import module_from_spec, spec_from_file_location
 from types import ModuleType
-from typing import cast
+from typing import TYPE_CHECKING, assert_never, cast
 from urllib.parse import urlparse
 
+import weasyprint
 from bs4 import BeautifulSoup, PageElement, Tag
 from bs4.element import AttributeValueList
 from mkdocs.config.base import Config
 from mkdocs.structure.nav import Navigation, Section
 from mkdocs.structure.pages import Page
-from weasyprint import HTML, urls
 
 from .cover import make_cover
 from .options import Options
@@ -34,6 +34,10 @@ from .utils.script_util import collect_page_scripts
 from .utils.section import get_section_path
 from .utils.soup_util import clone_element, get_attribute
 from .utils.tabbed_set_util import wrap_tabbed_set_content
+
+if TYPE_CHECKING:
+    from .drivers.prince import PrinceRenderer
+    from .drivers.relaxedjs import RelaxedJSRenderer
 
 
 class Generator:
@@ -192,7 +196,9 @@ class Generator:
         site_dir = pathlib.Path(config["site_dir"])
 
         html_string = (
-            str(soup) if self._options.relaxed_js else self._render_js(soup, site_dir)
+            str(soup)
+            if self._options.pdf_engine == "relaxedjs"
+            else self._render_js(soup, site_dir)
         )
 
         html_string = self._options.hook.pre_pdf_render(html_string)
@@ -222,12 +228,37 @@ class Generator:
 
         self.logger.info('Output a PDF to "%s".', abs_pdf_path)
 
-        if self._options.relaxed_js:
-            self._options.relaxed_js.write_pdf(html_string, str(abs_pdf_path))
-        else:
-            html = HTML(string=html_string)
+        self._write_pdf(html_string, abs_pdf_path, site_dir=site_dir, created=now)
+
+    def _write_pdf(
+        self,
+        html_string: str,
+        abs_pdf_path: pathlib.Path,
+        *,
+        site_dir: pathlib.Path,
+        created: datetime,
+    ) -> None:
+        engine = self._options.pdf_engine
+        if engine == "weasyprint":
+            html = weasyprint.HTML(string=html_string)
             render = html.render()
             render.write_pdf(str(abs_pdf_path), finisher=prepend_producer)
+        elif engine == "prince":
+            # Checked by Options
+            prince = cast("PrinceRenderer", self._options.prince)
+            prince.write_pdf(
+                html_string,
+                str(abs_pdf_path),
+                base_url=site_dir.resolve().as_uri(),
+                created=created,
+                description=self._options.description,
+            )
+        elif engine == "relaxedjs":
+            # Checked by Options
+            relaxed_js = cast("RelaxedJSRenderer", self._options.relaxed_js)
+            relaxed_js.write_pdf(html_string, str(abs_pdf_path))
+        else:
+            assert_never(engine)
 
     @staticmethod
     def _remove_empty_tags(soup: BeautifulSoup) -> None:
@@ -263,7 +294,7 @@ class Generator:
         dest = pathlib.Path(page.file.abs_dest_path)
         dest.parent.mkdir(parents=True, exist_ok=True)
         filename = pathlib.Path(page.file.src_path).stem
-        base_url = urls.path2url(str(dest.parent / filename))
+        base_url = pathlib.Path(dest.parent / filename).as_uri()
 
         return prep_combined(soup, base_url, page.file.url)
 

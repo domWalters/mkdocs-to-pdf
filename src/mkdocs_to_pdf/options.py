@@ -1,14 +1,19 @@
 """Resolve the plugin configuration into runtime options."""
 
 from logging import Logger
+from typing import Literal, cast
 
 from mkdocs.config import config_options
 from mkdocs.config.base import Config
 
 from .drivers.event_hook import EventHookHandler
 from .drivers.headless_chrome import HeadlessChromeDriver
+from .drivers.prince import PrinceRenderer
 from .drivers.relaxedjs import RelaxedJSRenderer
 from .templates.template import Template
+
+PdfEngine = Literal["weasyprint", "prince", "relaxedjs"]
+_PDF_ENGINES: tuple[PdfEngine, ...] = ("weasyprint", "prince", "relaxedjs")
 
 
 class MetadataConfig(Config):  # type: ignore[no-untyped-call]
@@ -52,6 +57,10 @@ class Options:
         ("exclude_elements", config_options.Type(list, default=[])),
         ("convert_iframe", config_options.Type(list, default=[])),
         ("two_columns_level", config_options.Type(int, default=0)),
+        (
+            "pdf_engine",
+            config_options.Optional(config_options.Choice(_PDF_ENGINES)),
+        ),
         ("render_js", config_options.Type(bool, default=False)),
         ("headless_chrome_path", config_options.Type(str, default="chromium-browser")),
         ("relaxedjs_path", config_options.Type(str, default=None)),
@@ -132,20 +141,17 @@ class Options:
 
         self.two_columns_level = local_config["two_columns_level"]
 
-        # ...etc.
-        self.js_renderer = None
-        self.relaxed_js = None
-        if local_config["render_js"]:
-            if local_config["headless_chrome_path"]:
-                self.js_renderer = HeadlessChromeDriver.setup(
-                    local_config["headless_chrome_path"],
-                    logger,
-                )
-            if local_config["relaxedjs_path"]:
-                self.relaxed_js = RelaxedJSRenderer.setup(
-                    local_config["relaxedjs_path"],
-                    logger,
-                )
+        # PDF backend
+        self.pdf_engine: PdfEngine = self._resolve_pdf_engine(
+            cast("PdfEngine | None", local_config["pdf_engine"]),
+            render_js=local_config["render_js"],
+            relaxedjs_path=local_config["relaxedjs_path"],
+        )
+
+        self.js_renderer: HeadlessChromeDriver | None = None
+        self.relaxed_js: RelaxedJSRenderer | None = None
+        self.prince: PrinceRenderer | None = None
+        self._setup_renderers(local_config, logger)
 
         # Theming
         self.theme_name = config["theme"].name
@@ -161,6 +167,64 @@ class Options:
 
         # for system
         self._logger = logger
+
+    @staticmethod
+    def _resolve_pdf_engine(
+        provided: PdfEngine | None,
+        *,
+        render_js: bool,
+        relaxedjs_path: str | None,
+    ) -> PdfEngine:
+        """
+        Select the PDF engine based on the provided options.
+
+        Args:
+            provided: The provided PDF engine, if any.
+            render_js: Whether JavaScript pre-rendering is enabled.
+            relaxedjs_path: Path to the ReLaXed executable, if set.
+
+        Returns:
+            The selected PDF engine.
+
+        """
+        if provided is not None:
+            return provided
+        if render_js and relaxedjs_path:
+            return "relaxedjs"
+        return "weasyprint"
+
+    def _setup_renderers(self, local_config: Config, logger: Logger) -> None:
+        """
+        Set up the PDF renderer and JavaScript renderer for the chosen engine.
+
+        Args:
+            local_config: The plugin configuration.
+            logger: The logger.
+
+        Raises:
+            RuntimeError: If `pdf_engine=prince` without the optional package,
+                if `pdf_engine=relaxedjs` with no `relaxedjs_path`, or if a
+                configured executable cannot be found.
+
+        """
+        if self.pdf_engine == "relaxedjs":
+            relaxedjs_path = local_config["relaxedjs_path"]
+            if not relaxedjs_path:
+                msg = "`pdf_engine: relaxedjs` requires `relaxedjs_path` to be set"
+                raise RuntimeError(msg)
+            self.relaxed_js = RelaxedJSRenderer.setup(relaxedjs_path, logger)
+            return
+
+        if self.pdf_engine == "prince":
+            self.prince = PrinceRenderer.setup(logger, verbose=self.verbose)
+
+        if local_config["render_js"]:
+            headless_chrome_path = local_config["headless_chrome_path"]
+            if headless_chrome_path:
+                self.js_renderer = HeadlessChromeDriver.setup(
+                    headless_chrome_path,
+                    logger,
+                )
 
     @property
     def author(self) -> str:

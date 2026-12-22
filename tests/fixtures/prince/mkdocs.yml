@@ -1,0 +1,16 @@
+site_name: Prince Site
+site_author: Site Author
+site_description: Prince description from config
+
+theme:
+  name: mkdocs
+
+plugins:
+  - to-pdf:
+      output_path: pdf/document.pdf
+      html_path: single.html
+      pdf_engine: prince
+      author: Document Author
+      metadata:
+        keywords: fixture, metadata, pdf
+      cover: false

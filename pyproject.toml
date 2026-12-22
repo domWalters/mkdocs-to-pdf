@@ -41,6 +41,9 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+prince = [
+    "prince-pdf >= 17.0.0",
+]
 dev = [
     "codespell >= 2.4.3",
     "git-cliff >= 2.13.1",
@@ -78,7 +81,7 @@ samples = [
     "mkdocs-redirects == 1.2.2",
         "pymdown-extensions >= 11.0.1",  # forced to avoid CVE
 ]
-all = ["mkdocs-to-pdf[dev, docs, samples]"]
+all = ["mkdocs-to-pdf[dev, docs, samples, prince]"]
 
 [project.entry-points."mkdocs.plugins"]
 to-pdf = "mkdocs_to_pdf.plugin:WithPdfPlugin"
@@ -128,6 +131,7 @@ warn_unreachable = true
 
 [[tool.mypy.overrides]]
 module = [
+    "prince_pdf",
     "pydyf",
     "sass",
     "weasyprint",
@@ -192,6 +196,12 @@ exclude = [
 [tool.ty.rules]
 all = "error"
 missing-override-decorator = "ignore"  # this is emitted for every dunder override
+
+[[tool.ty.overrides]]
+include = ["src/mkdocs_to_pdf/drivers/prince.py"]
+
+[tool.ty.overrides.rules]
+unresolved-import = "ignore"
 
 [tool.uv]
 exclude-newer = "7 days"

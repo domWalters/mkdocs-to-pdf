@@ -62,8 +62,9 @@ plugins:
 
 The plugin writes the `Author`, `Subject`, `Keywords`, `Creator`,
 `CreationDate` and `ModDate` fields of the PDF metadata. `Author` comes from
-[`author`](#author); the rest are configured under `metadata`. The `Producer`
-is prefixed with `mkdocs-to-pdf <version>, `.
+[`author`](#author); the rest are configured under `metadata`. With WeasyPrint,
+the `Producer` is prefixed with `mkdocs-to-pdf <version>, `, other engines
+write their own `Producer`.
 
 #### `metadata.description`
 
@@ -501,6 +502,37 @@ plugins:
       html_path: single.html
 ```
 
+#### `pdf_engine`
+
+The backend used to turn the combined HTML into a PDF. Supported values:
+
+| Value        | Engine                   | Requirements                                                                  |
+| ------------ | ------------------------ | ----------------------------------------------------------------------------- |
+| `weasyprint` | [WeasyPrint][weasyprint] | Default                                                                       |
+| `prince`     | [Prince][prince]         | Requires optional `prince` extra (see [Installation](installation.md#prince)) |
+| `relaxedjs`  | [ReLaXed][relaxedjs]     | Requires `relaxedjs_path` to be set                                           |
+
+Using `prince` is subject to Prince's licensing terms, see
+[Prince](installation.md#prince).
+
+If no engine is specified:
+
+- If `render_js` and `relaxedjs_path` are both set, `relaxedjs` will be used.
+- Otherwise, `weasyprint` will be used.
+
+``` yaml
+plugins:
+  - to-pdf:
+      pdf_engine: prince
+```
+
+With `pdf_engine: relaxedjs`, no headless Chrome pre-render is performed,
+since ReLaXed handles JavaScript itself.
+
+[weasyprint]: https://weasyprint.org/
+[prince]: https://www.princexml.com/
+[relaxedjs]: https://github.com/RelaxedJS/ReLaXed
+
 #### `enabled_if_env`
 
 PDFs will only be build if the environment variable referenced here is set to
@@ -537,10 +569,13 @@ INFO    -  Documentation built in 8.29 seconds
 
 #### `verbose`
 
-Set to true to see all WeasyPrint debug messages during build.
+Set to true to see all messages (warnings, info, and debug) from the PDF engine
+during build.
 
-WeasyPrint errors, such as an image that fails to load, are reported regardless
-of this setting.
+Errors are always reported, regardless of this setting. Note that each PDF
+engine may use a different level for equivalent diagnostics: e.g. WeasyPrint
+reports an error when an image fails to load, whereas Prince reports a warning,
+which is silent if not `verbose`. See [`pdf_engine`](#pdf_engine).
 
 ``` yaml
 plugins:

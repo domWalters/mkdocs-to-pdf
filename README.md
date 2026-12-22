@@ -24,6 +24,7 @@ was inspired by [`mkdocs-pdf-export-plugin`][mkdocs-pdf-export-plugin].
 - Supports [`pymdown-extensions`][pymdown-extensions].
 - Automatically generated cover page and table of contents.
 - Automatically numbered headings from h1 to h6.
+- Selectable PDF engines: WeasyPrint, Prince, ReLaXed.
 
 ## Examples
 

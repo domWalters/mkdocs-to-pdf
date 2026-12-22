@@ -1,1 +1,1 @@
-"""Optional JavaScript rendering drivers."""
+"""Optional PDF and JavaScript rendering drivers."""

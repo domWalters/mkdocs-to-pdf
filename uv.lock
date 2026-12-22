@@ -1575,6 +1575,7 @@ all = [
     { name = "mkdocstrings-python" },
     { name = "mypy" },
     { name = "pre-commit" },
+    { name = "prince-pdf" },
     { name = "properdocs-theme-mkdocs" },
     { name = "pymdown-extensions" },
     { name = "pypdf" },
@@ -1610,6 +1611,9 @@ docs = [
     { name = "mkdocs-material" },
     { name = "mkdocs-minify-plugin" },
     { name = "pymdown-extensions" },
+]
+prince = [
+    { name = "prince-pdf" },
 ]
 samples = [
     { name = "markdown-callouts" },
@@ -1898,6 +1902,19 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/74/89/1f3e8e1fc3e97de0fa963495832f581f025f29471602a309e48808244292/pre_commit-4.6.2.tar.gz", hash = "sha256:8f5d7bfb021ecdbcd9d49d89847082dd24172ccde534390081a679ad046e2441", size = 198670, upload-time = "2026-08-10T22:07:18.421Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/45/e2/bbb7129c9e7999a6b8ee9cca3b66486c25c423ab5a75f34071798b74ce94/pre_commit-4.6.2-py2.py3-none-any.whl", hash = "sha256:e2dde9a75d3bce11bd3831c26d134df00a2803c1d818be6a0383c3dcda25dc4e", size = 226202, upload-time = "2026-08-10T22:07:16.942Z" },
+]
+
+[[package]]
+name = "prince-pdf"
+version = "17.0.0.post2"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/48/5d/1489442079b806c052df0188014747c714829ab91bde911b7bc7cdddf9af/prince_pdf-17.0.0.post2-py3-none-macosx_10_13_universal2.whl", hash = "sha256:6d5b213014f557117a292475c1e14d3189a6ef3c0f27796e52e48c1c1a88204d", size = 28871468, upload-time = "2026-10-03T11:00:41.104Z" },
+    { url = "https://files.pythonhosted.org/packages/99/e9/a8de381db52de16f9d57ccb00dc077c6b19171efed02f437aea7b0744d59/prince_pdf-17.0.0.post2-py3-none-manylinux_2_25_aarch64.whl", hash = "sha256:570ccba627c0996bfc5534a11c33200dc4e78181d3c82f5cbe0e213a9d86ae0d", size = 15702310, upload-time = "2026-10-03T11:00:44.625Z" },
+    { url = "https://files.pythonhosted.org/packages/15/86/80546b16f5dee4868432f85982f23c57540233e5053e3a0abfdeb93a27f8/prince_pdf-17.0.0.post2-py3-none-manylinux_2_25_x86_64.whl", hash = "sha256:8ce54bffa13f73ef5f1727b07a6afe34832f3df4613294e530a414cf3ed6f899", size = 16447981, upload-time = "2026-10-03T11:00:47.493Z" },
+    { url = "https://files.pythonhosted.org/packages/86/78/2f9ec0d5b3f9010b6c8e08695842eb619213ab942370570715b2e60fc1fc/prince_pdf-17.0.0.post2-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:d80d3f4314f495f2982305fb1029743438a9aafe3d8e551d736e9b70288d07e3", size = 16591938, upload-time = "2026-10-03T11:00:50.617Z" },
+    { url = "https://files.pythonhosted.org/packages/3d/ec/265cb086d5cae8f21a903edc62bd3f9202431c4b4e72f3889cb5ce9ead84/prince_pdf-17.0.0.post2-py3-none-win_amd64.whl", hash = "sha256:8d139e9c2c848944bf8abfc1712a3a04cdb481d57242925cbffc45d535c254cb", size = 15449205, upload-time = "2026-10-03T11:00:53.809Z" },
+    { url = "https://files.pythonhosted.org/packages/c5/d9/1f834df9aaecdfac06197c44151dc71ca697fe147681017cb7435099fcdb/prince_pdf-17.0.0.post2-py3-none-win_arm64.whl", hash = "sha256:3bf687e985d856155421618d32783308b35b05bf63501c759c9d258876dd8462", size = 13711998, upload-time = "2026-10-03T11:00:56.871Z" },
 ]
 
 [[package]]
