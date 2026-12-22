@@ -207,15 +207,18 @@ class Options:
                 configured executable cannot be found.
 
         """
-        if self.pdf_engine == "prince":
-            self.prince = PrinceRenderer.setup(logger, verbose=self.verbose)
-        elif self.pdf_engine == "relaxedjs":
+        if self.pdf_engine == "relaxedjs":
             relaxedjs_path = local_config["relaxedjs_path"]
             if not relaxedjs_path:
                 msg = "`pdf_engine: relaxedjs` requires `relaxedjs_path` to be set"
                 raise RuntimeError(msg)
             self.relaxed_js = RelaxedJSRenderer.setup(relaxedjs_path, logger)
-        elif local_config["render_js"]:
+            return
+
+        if self.pdf_engine == "prince":
+            self.prince = PrinceRenderer.setup(logger, verbose=self.verbose)
+
+        if local_config["render_js"]:
             headless_chrome_path = local_config["headless_chrome_path"]
             if headless_chrome_path:
                 self.js_renderer = HeadlessChromeDriver.setup(
