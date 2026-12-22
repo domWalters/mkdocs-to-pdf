@@ -29,19 +29,14 @@ from .utils.iframe_util import convert_iframe
 from .utils.image_util import fix_image_alignment, unwrap_image_links
 from .utils.layout_util import convert_for_two_columns
 from .utils.linenums_util import convert_linenums_tables
-from .utils.metadata_util import (
-    prepend_producer,
-    prince_xmp_data_url,
-    set_pdf_metadata,
-)
+from .utils.metadata_util import prepend_producer, set_pdf_metadata
 from .utils.script_util import collect_page_scripts
 from .utils.section import get_section_path
 from .utils.soup_util import clone_element, get_attribute
 from .utils.tabbed_set_util import wrap_tabbed_set_content
 
 if TYPE_CHECKING:
-    import prince_pdf
-
+    from .drivers.prince import PrinceRenderer
     from .drivers.relaxedjs import RelaxedJSRenderer
 
 
@@ -250,22 +245,13 @@ class Generator:
             render.write_pdf(str(abs_pdf_path), finisher=prepend_producer)
         elif engine == "prince":
             # Checked by Options
-            import prince_pdf  # ruff: ignore[import-outside-top-level]
-
-            base_url = site_dir.resolve().as_uri()
-            if not base_url.endswith("/"):
-                base_url += "/"
-            args = [
-                f"--baseurl={base_url}",
-                f"--pdf-xmp={prince_xmp_data_url(created)}",
-            ]
-            if self._options.description:
-                args.append(f"--pdf-subject={self._options.description}")
-            prince_pdf.html_to_pdf(
+            prince = cast("PrinceRenderer", self._options.prince)
+            prince.write_pdf(
                 html_string,
                 str(abs_pdf_path),
-                args=args,
-                on_message=self._log_prince_message,
+                base_url=site_dir.resolve().as_uri(),
+                created=created,
+                description=self._options.description,
             )
         elif engine == "relaxedjs":
             # Checked by Options
@@ -553,17 +539,3 @@ class Generator:
 
         if inline:
             self._mixed_script += ";" + inline
-
-    def _log_prince_message(self, message: "prince_pdf.Message") -> None:
-        level = {
-            "err": logging.ERROR,
-            "wrn": logging.WARNING,
-            "inf": logging.INFO,
-            "dbg": logging.DEBUG,
-        }.get(message.severity, logging.INFO)
-        if level < logging.ERROR and not self._options.verbose:
-            return
-        text = message.text
-        if message.location:
-            text = f"{message.location}: {text}"
-        self.logger.log(level, "%s", text)

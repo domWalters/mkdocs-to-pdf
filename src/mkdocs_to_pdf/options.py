@@ -1,6 +1,5 @@
 """Resolve the plugin configuration into runtime options."""
 
-from importlib.util import find_spec
 from logging import Logger
 from typing import Literal, cast
 
@@ -9,6 +8,7 @@ from mkdocs.config.base import Config
 
 from .drivers.event_hook import EventHookHandler
 from .drivers.headless_chrome import HeadlessChromeDriver
+from .drivers.prince import PrinceRenderer
 from .drivers.relaxedjs import RelaxedJSRenderer
 from .templates.template import Template
 
@@ -80,10 +80,6 @@ class Options:
             config: The MkDocs configuration.
             logger: The logger.
 
-        Raises:
-            RuntimeError: If the configured PDF engine is missing a required
-                executable path or optional package.
-
         """
         self.strict = bool(config["strict"])
 
@@ -151,16 +147,11 @@ class Options:
             render_js=local_config["render_js"],
             relaxedjs_path=local_config["relaxedjs_path"],
         )
-        if self.pdf_engine == "prince" and find_spec("prince_pdf") is None:
-            msg = (
-                "`pdf_engine: prince` requires the optional `prince-pdf` package "
-                "(available through the `prince` extra)"
-            )
-            raise RuntimeError(msg)
 
         self.js_renderer: HeadlessChromeDriver | None = None
         self.relaxed_js: RelaxedJSRenderer | None = None
-        self._setup_js_renderer(local_config, logger)
+        self.prince: PrinceRenderer | None = None
+        self._setup_renderers(local_config, logger)
 
         # Theming
         self.theme_name = config["theme"].name
@@ -202,20 +193,23 @@ class Options:
             return "relaxedjs"
         return "weasyprint"
 
-    def _setup_js_renderer(self, local_config: Config, logger: Logger) -> None:
+    def _setup_renderers(self, local_config: Config, logger: Logger) -> None:
         """
-        Set up the JavaScript renderer based on the selected PDF engine.
+        Set up the PDF renderer and JavaScript renderer for the chosen engine.
 
         Args:
             local_config: The plugin configuration.
             logger: The logger.
 
         Raises:
-            RuntimeError: If `pdf_engine=relaxedjs` with no `relaxedjs_path`,
-                or if a configured executable cannot be found.
+            RuntimeError: If `pdf_engine=prince` without the optional package,
+                if `pdf_engine=relaxedjs` with no `relaxedjs_path`, or if a
+                configured executable cannot be found.
 
         """
-        if self.pdf_engine == "relaxedjs":
+        if self.pdf_engine == "prince":
+            self.prince = PrinceRenderer.setup(logger, verbose=self.verbose)
+        elif self.pdf_engine == "relaxedjs":
             relaxedjs_path = local_config["relaxedjs_path"]
             if not relaxedjs_path:
                 msg = "`pdf_engine: relaxedjs` requires `relaxedjs_path` to be set"

@@ -198,7 +198,7 @@ all = "error"
 missing-override-decorator = "ignore"  # this is emitted for every dunder override
 
 [[tool.ty.overrides]]
-include = ["src/mkdocs_to_pdf/generator.py"]
+include = ["src/mkdocs_to_pdf/drivers/prince.py"]
 
 [tool.ty.overrides.rules]
 unresolved-import = "ignore"

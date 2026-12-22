@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import base64
-from datetime import UTC
 from importlib.metadata import PackageNotFoundError, version
 from typing import TYPE_CHECKING
 
@@ -90,38 +88,6 @@ def set_pdf_metadata(
     _set_meta(soup, "generator", _creator())
     _set_meta(soup, "dcterms.created", created.isoformat())
     _set_meta(soup, "dcterms.modified", created.isoformat())
-
-
-def prince_xmp_data_url(created: datetime) -> str:
-    """
-    Build the XMP data URL Prince needs to write the PDF dates.
-
-    Prince does not populate `CreationDate` or `ModDate` from HTML metadata.
-    Passing this packet to `--pdf-xmp` makes Prince write both the Info
-    dictionary dates and the XMP dates.
-
-    Args:
-        created: The document creation and modification date.
-
-    Returns:
-        The XMP packet as a base64 `data:` URL.
-
-    """
-    timestamp = created.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    xmp = (
-        '<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?>\n'
-        '<x:xmpmeta xmlns:x="adobe:ns:meta/">\n'
-        ' <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">\n'
-        '  <rdf:Description rdf:about=""\n'
-        '    xmlns:xmp="http://ns.adobe.com/xap/1.0/"\n'
-        f'    xmp:CreateDate="{timestamp}"\n'
-        f'    xmp:ModifyDate="{timestamp}"/>\n'
-        " </rdf:RDF>\n"
-        "</x:xmpmeta>\n"
-        '<?xpacket end="w"?>\n'
-    )
-    payload = base64.b64encode(xmp.encode("utf-8")).decode("ascii")
-    return f"data:application/rdf+xml;base64,{payload}"
 
 
 def prepend_producer(document: Document, pdf: pydyf.PDF) -> None:
