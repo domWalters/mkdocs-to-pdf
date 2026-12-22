@@ -515,6 +515,9 @@ The backend used to turn the combined HTML into a PDF. Supported values:
 | `prince`     | [Prince][prince]         | Requires optional `prince` extra (see [Installation](installation.md#prince)) |
 | `relaxedjs`  | [ReLaXed][relaxedjs]     | Requires `relaxedjs_path` to be set                                           |
 
+Using `prince` is subject to Prince's licensing terms, see
+[Prince](installation.md#prince).
+
 If no engine is specified:
 
 - If `render_js` and `relaxedjs_path` are both set, `relaxedjs` will be used.
