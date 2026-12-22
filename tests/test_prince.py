@@ -37,6 +37,19 @@ def _renderer(*, verbose: bool = False) -> PrinceRenderer:
     return PrinceRenderer(logging.getLogger(_LOGGER), verbose=verbose)
 
 
+def test_prince_setup_requires_optional_package(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Selecting Prince without `prince-pdf` names the extra to install."""
+    monkeypatch.setattr(
+        "mkdocs_to_pdf.drivers.prince.find_spec",
+        lambda _name: None,
+    )
+
+    with pytest.raises(RuntimeError, match="prince-pdf"):
+        PrinceRenderer.setup(logging.getLogger(_LOGGER), verbose=False)
+
+
 def test_prince_xmp_data_url_encodes_utc_dates() -> None:
     """The XMP packet carries both dates as UTC in a base64 data URL."""
     created = datetime(
