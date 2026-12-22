@@ -68,11 +68,12 @@ def set_pdf_metadata(
     created: datetime,
 ) -> None:
     """
-    Populate the metadata that WeasyPrint writes into the PDF.
+    Populate the HTML metadata read by the PDF engines.
 
-    WeasyPrint reads the document author, subject, keywords, creator and
-    dates from the HTML `<meta>` tags, so the combined document has to carry
-    them explicitly rather than relying on the theme templates.
+    The PDF engines read the document author, subject, keywords and creator
+    from the HTML `<meta>` tags, so the combined document has to carry them
+    explicitly rather than relying on the theme templates. The dates are also
+    written as `<meta>` tags for WeasyPrint.
 
     Args:
         soup: The combined document.
