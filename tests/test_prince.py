@@ -2,12 +2,16 @@
 
 import base64
 import logging
+import shutil
 from datetime import datetime, timedelta, timezone
 from importlib.util import find_spec
+from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mkdocs.commands.build import build
+from mkdocs.config import load_config
 from pypdf import PdfReader
 
 from mkdocs_to_pdf.drivers.prince import PrinceRenderer, _prince_xmp_data_url
@@ -15,8 +19,17 @@ from mkdocs_to_pdf.drivers.prince import PrinceRenderer, _prince_xmp_data_url
 if TYPE_CHECKING:
     import prince_pdf
 
+FIXTURES = Path(__file__).parent / "fixtures"
 _LOGGER = "mkdocs_to_pdf.test"
 _HAS_PRINCE = find_spec("prince_pdf") is not None
+
+# Emulate `--dump-dom` and record that Chrome was invoked.
+_FAKE_CHROME = (
+    "#!/bin/sh\n"
+    "for last; do :; done\n"
+    'touch "$(dirname "$0")/chrome-invoked"\n'
+    'cat "$last"\n'
+)
 
 
 def _message(
@@ -150,3 +163,33 @@ def test_prince_pdf_contains_rendered_content(built_prince: SimpleNamespace) -> 
     text = "\n".join(page.extract_text() or "" for page in reader.pages)
     assert "Prince Fixture" in text
     assert "Prince renders this page." in text
+
+
+@pytest.mark.skipif(not _HAS_PRINCE, reason="prince extra is not installed")
+def test_prince_render_js_uses_headless_chrome(tmp_path: Path) -> None:
+    """`render_js` pre-renders with headless Chrome when Prince is selected."""
+    project = tmp_path / "project"
+    shutil.copytree(FIXTURES / "prince", project)
+    chrome = tmp_path / "chrome"
+    chrome.write_text(_FAKE_CHROME, encoding="utf-8")
+    chrome.chmod(0o755)
+    config_path = project / "mkdocs.yml"
+    config_path.write_text(
+        config_path.read_text(encoding="utf-8").replace(
+            "      pdf_engine: prince\n",
+            "      pdf_engine: prince\n"
+            "      render_js: true\n"
+            f"      headless_chrome_path: {chrome}\n",
+        ),
+        encoding="utf-8",
+    )
+    site_dir = tmp_path / "site"
+    config = load_config(
+        config_file=str(config_path),
+        docs_dir=str(project / "docs"),
+        site_dir=str(site_dir),
+    )
+
+    build(config)
+
+    assert (tmp_path / "chrome-invoked").is_file()
