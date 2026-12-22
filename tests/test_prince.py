@@ -3,7 +3,8 @@
 import base64
 import logging
 import shutil
-from datetime import datetime, timedelta, timezone
+import sys
+from datetime import UTC, datetime, timedelta, timezone
 from importlib.util import find_spec
 from pathlib import Path
 from types import SimpleNamespace
@@ -61,6 +62,85 @@ def test_prince_setup_requires_optional_package(
 
     with pytest.raises(RuntimeError, match="prince-pdf"):
         PrinceRenderer.setup(logging.getLogger(_LOGGER), verbose=False)
+
+
+def _stub_prince_pdf(
+    monkeypatch: pytest.MonkeyPatch,
+) -> list[dict[str, object]]:
+    """Replace `prince_pdf.html_to_pdf` with a recorder and return its calls."""
+    calls: list[dict[str, object]] = []
+
+    def html_to_pdf(
+        html_string: str,
+        output: str,
+        *,
+        args: list[str],
+        on_message: object,
+    ) -> None:
+        calls.append(
+            {
+                "html_string": html_string,
+                "output": output,
+                "args": args,
+                "on_message": on_message,
+            },
+        )
+
+    monkeypatch.setitem(
+        sys.modules,
+        "prince_pdf",
+        SimpleNamespace(html_to_pdf=html_to_pdf),
+    )
+    return calls
+
+
+def test_prince_write_pdf_normalizes_base_url_and_sets_metadata(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """The base URL gets a trailing slash and metadata flags are passed."""
+    calls = _stub_prince_pdf(monkeypatch)
+    created = datetime(2026, 2, 25, 12, 30, tzinfo=UTC)
+    output = str(tmp_path / "document.pdf")
+
+    _renderer().write_pdf(
+        "<html></html>",
+        output,
+        base_url="file:///site",
+        created=created,
+        description="A manual",
+    )
+
+    assert len(calls) == 1
+    call = calls[0]
+    assert call["html_string"] == "<html></html>"
+    assert call["output"] == output
+    args = cast("list[str]", call["args"])
+    assert "--baseurl=file:///site/" in args
+    assert "--pdf-subject=A manual" in args
+    assert any(
+        arg.startswith("--pdf-xmp=data:application/rdf+xml;base64,") for arg in args
+    )
+
+
+def test_prince_write_pdf_skips_empty_subject(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """An existing trailing slash is kept and an empty subject is omitted."""
+    calls = _stub_prince_pdf(monkeypatch)
+
+    _renderer().write_pdf(
+        "<html></html>",
+        str(tmp_path / "document.pdf"),
+        base_url="file:///site/",
+        created=datetime(2026, 2, 25, tzinfo=UTC),
+        description="",
+    )
+
+    args = cast("list[str]", calls[0]["args"])
+    assert "--baseurl=file:///site/" in args
+    assert not any(arg.startswith("--pdf-subject=") for arg in args)
 
 
 def test_prince_xmp_data_url_encodes_utc_dates() -> None:
@@ -163,6 +243,60 @@ def test_prince_pdf_contains_rendered_content(built_prince: SimpleNamespace) -> 
     text = "\n".join(page.extract_text() or "" for page in reader.pages)
     assert "Prince Fixture" in text
     assert "Prince renders this page." in text
+    assert "Second page content." in text
+
+
+@pytest.mark.skipif(not _HAS_PRINCE, reason="prince extra is not installed")
+def test_prince_pdf_embeds_assets(built_prince: SimpleNamespace) -> None:
+    """The fixture image is resolved via the base URL and embedded in the PDF."""
+    reader = PdfReader(str(built_prince.pdf_path))
+    image_count = 0
+    for page in reader.pages:
+        resources = page.get("/Resources")
+        if resources is None:
+            continue
+        xobjects = resources.get_object().get("/XObject")
+        if xobjects is None:
+            continue
+        image_count += sum(
+            1
+            for xobject in xobjects.get_object().values()
+            if xobject.get_object().get("/Subtype") == "/Image"
+        )
+    assert image_count > 0
+
+
+@pytest.mark.skipif(not _HAS_PRINCE, reason="prince extra is not installed")
+def test_prince_pdf_outline_and_internal_links(built_prince: SimpleNamespace) -> None:
+    """The Prince PDF carries the outline and the cross-page link."""
+    reader = PdfReader(str(built_prince.pdf_path))
+    outline_titles = [str(getattr(node, "title", node)) for node in reader.outline]
+    assert "1. Prince Fixture" in outline_titles
+    assert "2. Second Page" in outline_titles
+
+    pages = reader.pages
+    index_page = next(
+        page
+        for page in pages
+        if "Prince renders this page." in (page.extract_text() or "")
+    )
+    target_index = next(
+        i
+        for i, page in enumerate(pages)
+        if "Second page content." in (page.extract_text() or "")
+    )
+    target_ref = pages[target_index].indirect_reference
+
+    links = [
+        annotation.get_object()
+        for annotation in index_page.get("/Annots") or []
+        if annotation.get_object().get("/Subtype") == "/Link"
+    ]
+    assert links
+    assert any(
+        link.get("/Dest") is not None and link["/Dest"][0] == target_ref
+        for link in links
+    )
 
 
 @pytest.mark.skipif(not _HAS_PRINCE, reason="prince extra is not installed")
