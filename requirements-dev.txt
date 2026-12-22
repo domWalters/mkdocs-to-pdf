@@ -244,6 +244,8 @@ pluggy==1.6.0
     #   pytest
 pre-commit==4.6.2
     # via mkdocs-to-pdf
+prince-pdf==17.0.0.post2
+    # via mkdocs-to-pdf
 properdocs==1.6.7
     # via
     #   mkdocs-to-pdf
