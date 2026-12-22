@@ -233,14 +233,14 @@ class Generator:
 
         self.logger.info('Output a PDF to "%s".', abs_pdf_path)
 
-        self._write_pdf(html_string, abs_pdf_path, site_dir, created=now)
+        self._write_pdf(html_string, abs_pdf_path, site_dir=site_dir, created=now)
 
     def _write_pdf(
         self,
         html_string: str,
         abs_pdf_path: pathlib.Path,
-        site_dir: pathlib.Path,
         *,
+        site_dir: pathlib.Path,
         created: datetime,
     ) -> None:
         engine = self._options.pdf_engine
